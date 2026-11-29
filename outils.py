@@ -129,7 +129,26 @@ def valider_contact(formulaire):
     """
     # À FAIRE (étape 1)
     # Indice : valeur = formulaire.get("nom", "").strip()  puis un if par règle.
-    raise AFaire(1, "valider_contact")
+    
+    erreurs = {}
+
+    nom = (formulaire.get("nom") or "").strip()
+    if not (2 <= len(nom) <= 100):
+        erreurs["nom"] = "Indiquez votre nom (2 à 100 caractères)."
+
+    email = (formulaire.get("email") or "").strip()
+    if not email_valide(email):
+        erreurs["email"] = "Adresse électronique invalide."
+
+    sujet = (formulaire.get("sujet") or "").strip()
+    if len(sujet) > 150:
+        erreurs["sujet"] = "Le sujet ne doit pas dépasser 150 caractères."
+
+    message = (formulaire.get("message") or "").strip()
+    if not (10 <= len(message) <= 2000):
+        erreurs["message"] = "Le message doit faire entre 10 et 2000 caractères."
+
+    return erreurs
 
 
 def formater_periode(debut, fin):
