@@ -95,8 +95,19 @@ def email_valide(email):
     """
     # À FAIRE (étape 1)
     # Indice : email.count("@"), email.split("@"), partie.startswith("."), partie.endswith(".")
-    raise AFaire(1, "email_valide")
 
+    if not email or any(c.isspace() for c in email):
+        return False
+    if email.count("@") != 1:
+        return False
+
+    avant, apres = email.split("@")
+    if not avant:
+        return False
+    if "." not in apres or apres.startswith(".") or apres.endswith("."):
+        return False
+
+    return True
 
 def valider_contact(formulaire):
     """Vérifie le formulaire de contact ; renvoie un dict {champ: message}.
