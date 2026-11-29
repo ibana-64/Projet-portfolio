@@ -61,8 +61,25 @@ def slugifier(titre):
     # Indice : Pour retirer les accents :
     #              sans_accents = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode()
     #          Parcourez ensuite les caractères : c.isalnum() dit si c est une lettre ou un chiffre.
-    raise AFaire(1, "slugifier")
+  
+    sans_accents = (
+        unicodedata.normalize("NFKD", titre.lower())
+        .encode("ascii", "ignore")
+        .decode()
+    )
+    morceaux = []
+    tirets_en_cours = False
+    for caractere in sans_accents:
+        if caractere.isalnum():
+            morceaux.append(caractere)
+            tirets_en_cours = False
+        else:
+            if not tirets_en_cours:
+                morceaux.append("-")
+                tirets_en_cours = True
 
+    slug = "".join(morceaux).strip("-")
+    return slug if slug else "sans-titre"
 
 def email_valide(email):
     """Vérification SIMPLE d'une adresse électronique.
