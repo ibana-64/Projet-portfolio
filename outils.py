@@ -191,8 +191,22 @@ def duree(debut, fin, aujourdhui):
     # À FAIRE (étape 1)
     # Indice : Comptez tout en mois : (annee_fin - annee_debut) * 12 + (mois_fin - mois_debut) + 1,
     #          puis // 12 et % 12. Attention au singulier « an » et à « mois » (invariable).
-    raise AFaire(1, "duree")
+  
+    fin_effective = fin if fin else aujourdhui
+    annee_debut, mois_debut = (int(x) for x in debut.split("-"))
+    annee_fin, mois_fin = (int(x) for x in fin_effective.split("-"))
 
+    total_mois = (annee_fin - annee_debut) * 12 + (mois_fin - mois_debut) + 1
+    annees = total_mois // 12
+    mois = total_mois % 12
+
+    parties = []
+    if annees > 0:
+        parties.append(f"{annees} {'an' if annees == 1 else 'ans'}")
+    if mois > 0 or not parties:
+        parties.append(f"{mois} mois")
+
+    return " ".join(parties)
 
 def decouper_paragraphes(texte):
     """Découpe un texte en paragraphes (séparés par au moins une ligne vide).
