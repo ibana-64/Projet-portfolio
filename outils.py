@@ -165,8 +165,14 @@ def formater_periode(debut, fin):
     # À FAIRE (étape 1)
     # Indice : "2023-09".split("-") donne ["2023", "09"] ; int("09") vaut 9 ; MOIS[8] est "sept.".
     #          Écrivez une petite fonction locale qui formate UNE date, et appelez-la deux fois.
-    raise AFaire(1, "formater_periode")
 
+    def formater_date(date_str):
+        annee, mois = date_str.split("-")
+        return f"{MOIS[int(mois) - 1]} {annee}"
+
+    texte_debut = formater_date(debut)
+    texte_fin = formater_date(fin) if fin else "aujourd'hui"
+    return f"{texte_debut} – {texte_fin}"
 
 def duree(debut, fin, aujourdhui):
     """Durée d'une période, en texte : "8 mois", "1 an", "2 ans 3 mois".
