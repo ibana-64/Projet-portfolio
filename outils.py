@@ -220,8 +220,23 @@ def decouper_paragraphes(texte):
     # À FAIRE (étape 1)
     # Indice : Une ligne vide est une ligne dont line.strip() == "". Accumulez les lignes du
     #          paragraphe courant dans une liste ; à chaque ligne vide, fermez le paragraphe.
-    raise AFaire(1, "decouper_paragraphes")
 
+    paragraphes = []
+    courant = []
+
+    for ligne in texte.splitlines():
+        ligne_propre = ligne.strip()
+        if ligne_propre == "":
+            if courant:
+                paragraphes.append(" ".join(courant))
+                courant = []
+        else:
+            courant.append(ligne_propre)
+
+    if courant:
+        paragraphes.append(" ".join(courant))
+
+    return paragraphes
 
 def extraire_resume(texte, longueur=160):
     """Début du texte, pour les listes d'articles.
