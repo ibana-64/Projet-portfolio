@@ -288,4 +288,17 @@ def paginer(nb_elements, page, par_page):
     # À FAIRE (étape 1)
     # Indice : nb_pages = math.ceil(nb_elements / par_page), mais jamais moins de 1.
     #          min() et max() ramènent la page dans l'intervalle.
-    raise AFaire(1, "paginer")
+   
+    nb_pages = max(1, math.ceil(nb_elements / par_page))
+    page_courante = min(max(1, page), nb_pages)
+    decalage = (page_courante - 1) * par_page
+    precedente = page_courante - 1 if page_courante > 1 else None
+    suivante = page_courante + 1 if page_courante < nb_pages else None
+
+    return {
+        "page": page_courante,
+        "nb_pages": nb_pages,
+        "decalage": decalage,
+        "precedente": precedente,
+        "suivante": suivante,
+    }
