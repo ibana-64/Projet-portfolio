@@ -254,8 +254,23 @@ def extraire_resume(texte, longueur=160):
     # À FAIRE (étape 1)
     # Indice : " ".join(texte.split()) normalise les espaces. Ajoutez ensuite les mots un à un
     #          tant que la longueur reste <= longueur.
-    raise AFaire(1, "extraire_resume")
+    
+    normalise = " ".join(texte.split())
+    if len(normalise) <= longueur:
+        return normalise
 
+    mots = normalise.split(" ")
+    retenus = []
+    for mot in mots:
+        candidat = " ".join(retenus + [mot])
+        if len(candidat) <= longueur:
+            retenus.append(mot)
+        else:
+            break
+
+    if not retenus:
+        return "…"
+    return f"{' '.join(retenus)}…"
 
 def paginer(nb_elements, page, par_page):
     """Calcule la pagination d'une liste de `nb_elements` éléments.
