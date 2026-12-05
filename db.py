@@ -280,7 +280,18 @@ def creer_article(titre, contenu, publie):
     et renvoie son id. `publie` est un booléen : stockez 1 ou 0."""
     # À FAIRE (étape 2)
     # Indice : executer(...) renvoie un curseur ; curseur.lastrowid est l'id créé.
-    raise AFaire(2, "creer_article")
+    
+    slug = slug_disponible(titre)
+    date_creation = maintenant()
+    est_publie = 1 if publie else 0
+    curseur = executer(
+        """
+        INSERT INTO articles (titre, slug, contenu, publie, cree_le, modifie_le)
+        VALUES (?, ?, ?, ?, ?, NULL)
+        """,
+        (titre, slug, contenu, est_publie, date_creation),
+    )
+    return curseur.lastrowid
 
 
 def modifier_article(id_article, titre, contenu, publie):
