@@ -266,8 +266,14 @@ def slug_disponible(titre):
     slugifier(titre), sinon le même suivi de -2, puis -3, etc."""
     # À FAIRE (étape 2)
     # Indice : Une boucle while : tant qu'une ligne a ce slug, essayez le suivant.
-    raise AFaire(2, "slug_disponible")
-
+    
+    base = slugifier(titre)
+    candidat = base
+    compteur = 2
+    while requete("SELECT 1 FROM articles WHERE slug = ?", (candidat,), une=True) is not None:
+        candidat = f"{base}-{compteur}"
+        compteur += 1
+    return candidat
 
 def creer_article(titre, contenu, publie):
     """Insère un article (cree_le = maintenant(), slug = slug_disponible)
