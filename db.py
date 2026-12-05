@@ -317,7 +317,9 @@ def modifier_article(id_article, titre, contenu, publie):
 def supprimer_article(id_article):
     """Supprime l'article. Renvoie True s'il existait, False sinon."""
     # À FAIRE (étape 2)
-    raise AFaire(2, "supprimer_article")
+    
+    curseur = executer("DELETE FROM articles WHERE id = ?", (id_article,))
+    return curseur.rowcount > 0
 
 
 # --------------------------------------------------------------------------
