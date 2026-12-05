@@ -136,8 +136,17 @@ def competences_par_categorie():
     # À FAIRE (étape 2)
     # Indice : Une seule requête, triée « ORDER BY categorie, niveau DESC, nom » ; puis une boucle
     #          qui range chaque ligne dans le dict (créez la liste quand la catégorie est nouvelle).
-    raise AFaire(2, "competences_par_categorie")
-
+    
+    lignes = requete(
+        "SELECT nom, categorie, niveau FROM competences ORDER BY categorie, niveau DESC, nom"
+    )
+    resultat = {}
+    for ligne in lignes:
+        cat = ligne["categorie"]
+        if cat not in resultat:
+            resultat[cat] = []
+        resultat[cat].append({"nom": ligne["nom"], "niveau": ligne["niveau"]})
+    return resultat
 
 # --------------------------------------------------------------------------
 # Projets
