@@ -230,8 +230,16 @@ def lister_articles(publies_seulement=True, limite=None, decalage=0):
     # À FAIRE (étape 2)
     # Indice : SQL : « ... ORDER BY ... LIMIT ? OFFSET ? ». Construisez la requête morceau par morceau,
     #          comme dans compter_articles, et la liste des paramètres en parallèle.
-    raise AFaire(2, "lister_articles")
-
+    
+    sql = "SELECT * FROM articles"
+    params = []
+    if publies_seulement:
+        sql += " WHERE publie = 1"
+    sql += " ORDER BY cree_le DESC, id DESC"
+    if limite is not None:
+        sql += " LIMIT ? OFFSET ?"
+        params.extend([limite, decalage])
+    return requete(sql, tuple(params))
 
 def article_par_slug(slug, publies_seulement=True):
     """L'article dont le slug est donné, ou None. Un brouillon n'est
