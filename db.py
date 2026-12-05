@@ -184,7 +184,12 @@ def lister_projets(limite=None, techno=None):
 def projet_par_slug(slug):
     """Le projet dont le slug est donné (technologies en liste), ou None."""
     # À FAIRE (étape 2)
-    raise AFaire(2, "projet_par_slug")
+    
+    projet = requete("SELECT * FROM projets WHERE slug = ?", (slug,), une=True)
+    if projet is None:
+        return None
+    projet["technologies"] = liste_technologies(projet["technologies"])
+    return projet
 
 
 def toutes_technologies():
