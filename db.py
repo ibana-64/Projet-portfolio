@@ -245,7 +245,13 @@ def article_par_slug(slug, publies_seulement=True):
     """L'article dont le slug est donné, ou None. Un brouillon n'est
     renvoyé que si publies_seulement vaut False."""
     # À FAIRE (étape 2)
-    raise AFaire(2, "article_par_slug")
+    
+    sql = "SELECT * FROM articles WHERE slug = ?"
+    params = [slug]
+    if publies_seulement:
+        sql += " AND publie = 1"
+    return requete(sql, tuple(params), une=True)
+
 
 
 def article_par_id(id_article):
