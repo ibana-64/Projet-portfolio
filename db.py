@@ -198,8 +198,16 @@ def toutes_technologies():
     triées par ordre alphabétique sans tenir compte des majuscules."""
     # À FAIRE (étape 2)
     # Indice : Réutilisez lister_projets(). sorted(liste, key=str.lower) trie sans tenir compte des majuscules.
-    raise AFaire(2, "toutes_technologies")
-
+    
+    vus = set()
+    technologies = []
+    for projet in lister_projets():
+        for tech in projet["technologies"]:
+            cle = tech.lower()
+            if cle not in vus:
+                vus.add(cle)
+                technologies.append(tech)
+    return sorted(technologies, key=str.lower)
 
 # --------------------------------------------------------------------------
 # Articles du blog
