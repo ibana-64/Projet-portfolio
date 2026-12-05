@@ -23,7 +23,6 @@ import click
 from flask import current_app, g
 from werkzeug.security import generate_password_hash
 
-from a_faire import AFaire
 from outils import liste_technologies, slugifier
 
 
@@ -328,7 +327,16 @@ def supprimer_article(id_article):
 def ajouter_message(nom, email, sujet, contenu):
     """Enregistre un message (recu_le = maintenant(), lu = 0) ; renvoie son id."""
     # À FAIRE (étape 2)
-    raise AFaire(2, "ajouter_message")
+    
+    date_reception = maintenant()
+    curseur = executer(
+        """
+        INSERT INTO messages (nom, email, sujet, contenu, recu_le, lu)
+        VALUES (?, ?, ?, ?, ?, 0)
+        """,
+        (nom, email, sujet, contenu, date_reception),
+    )
+    return curseur.lastrowid
 
 
 def lister_messages():
@@ -336,16 +344,24 @@ def lister_messages():
     ancien (recu_le décroissant, puis id décroissant)."""
     # À FAIRE (étape 2)
     # Indice : « ORDER BY lu, ... » : 0 (non lu) passe avant 1 (lu).
-    raise AFaire(2, "lister_messages")
+    
+    return requete(
+        "SELECT * FROM messages ORDER BY lu ASC, recu_le DESC, id DESC"
+    )
 
 
 def marquer_lu(id_message):
     """Marque le message comme lu. Renvoie True s'il existait."""
     # À FAIRE (étape 2)
-    raise AFaire(2, "marquer_lu")
+    
+    curseur = executer("UPDATE messages SET lu = 1 WHERE id = ?", (id_message,))
+    return curseur.rowcount > 0
 
 
 def compter_messages_non_lus():
     """Nombre de messages dont lu vaut 0."""
     # À FAIRE (étape 2)
-    raise AFaire(2, "compter_messages_non_lus")
+
+    ligne = requete("SELECT COUNT(*) AS n FROM messages WHERE lu = 0", une=True)
+    return ligne["n"] if ligne else 0
+    
