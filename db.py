@@ -165,7 +165,20 @@ def lister_projets(limite=None, techno=None):
     # À FAIRE (étape 2)
     # Indice : Le filtre et la limite se font en Python, après la requête :
     #          t.lower() == techno.lower() ; puis projets[:limite].
-    raise AFaire(2, "lister_projets")
+    
+    projets = requete("SELECT * FROM projets ORDER BY date DESC, id DESC")
+    resultat = []
+    for projet in projets:
+        techs = liste_technologies(projet["technologies"])
+        if techno is not None:
+            if not any(t.lower() == techno.lower() for t in techs):
+                continue
+        projet["technologies"] = techs
+        resultat.append(projet)
+
+    if limite is not None:
+        return resultat[:limite]
+    return resultat
 
 
 def projet_par_slug(slug):
