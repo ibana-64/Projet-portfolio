@@ -216,8 +216,12 @@ def compter_articles(publies_seulement=True):
     """Nombre d'articles (seulement les publiés, ou tous)."""
     # À FAIRE (étape 2)
     # Indice : « SELECT COUNT(*) AS n FROM articles » renvoie une ligne ; ajoutez « WHERE publie = 1 » si besoin.
-    raise AFaire(2, "compter_articles")
-
+    
+    sql = "SELECT COUNT(*) AS n FROM articles"
+    if publies_seulement:
+        sql += " WHERE publie = 1"
+    ligne = requete(sql, une=True)
+    return ligne["n"] if ligne else 0
 
 def lister_articles(publies_seulement=True, limite=None, decalage=0):
     """Les articles, du plus récent au plus ancien (cree_le décroissant,
