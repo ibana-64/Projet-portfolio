@@ -257,7 +257,8 @@ def article_par_slug(slug, publies_seulement=True):
 def article_par_id(id_article):
     """L'article (publié ou non) dont l'id est donné, ou None."""
     # À FAIRE (étape 2)
-    raise AFaire(2, "article_par_id")
+    
+    return requete("SELECT * FROM articles WHERE id = ?", (id_article,), une=True)
 
 
 def slug_disponible(titre):
