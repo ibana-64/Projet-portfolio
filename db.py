@@ -300,7 +300,18 @@ def modifier_article(id_article, titre, contenu, publie):
     Renvoie True si l'article existait, False sinon."""
     # À FAIRE (étape 2)
     # Indice : curseur.rowcount vaut le nombre de lignes modifiées par l'UPDATE.
-    raise AFaire(2, "modifier_article")
+   
+    date_modif = maintenant()
+    est_publie = 1 if publie else 0
+    curseur = executer(
+        """
+        UPDATE articles
+        SET titre = ?, contenu = ?, publie = ?, modifie_le = ?
+        WHERE id = ?
+        """,
+        (titre, contenu, est_publie, date_modif, id_article),
+    )
+    return curseur.rowcount > 0
 
 
 def supprimer_article(id_article):
