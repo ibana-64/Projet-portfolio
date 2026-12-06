@@ -48,7 +48,14 @@ def projets():
     Le filtre arrive dans l'URL :  /projets?techno=Flask"""
     # À FAIRE (étape 3)
     # Indice : request.args.get("techno") renvoie la valeur, ou None si elle est absente.
-    raise AFaire(3, "projets")
+    
+    techno = request.args.get("techno")
+    return render_template(
+        "projets.html",
+        projets=db.lister_projets(techno=techno),
+        technologies=db.toutes_technologies(),
+        techno=techno,
+    )
 
 
 @pages.route("/projets/<slug>")
