@@ -63,7 +63,11 @@ def projet(slug):
     """Gabarit projet.html ; variable : projet. Projet inconnu → 404."""
     # À FAIRE (étape 3)
     # Indice : abort(404) interrompt la fonction et renvoie la page « introuvable ».
-    raise AFaire(3, "projet")
+    
+    element = db.projet_par_slug(slug)
+    if element is None:
+        abort(404)
+    return render_template("projet.html", projet=element)
 
 
 @pages.route("/blog")
