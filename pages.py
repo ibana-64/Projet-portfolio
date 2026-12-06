@@ -101,7 +101,15 @@ def article(slug):
     """Gabarit article.html ; variables : article, minutes (temps de lecture).
     Article inconnu OU brouillon → 404."""
     # À FAIRE (étape 3)
-    raise AFaire(3, "article")
+    
+    art = db.article_par_slug(slug, publies_seulement=True)
+    if art is None:
+        abort(404)
+    return render_template(
+        "article.html",
+        article=art,
+        minutes=temps_de_lecture(art["contenu"]),
+    )
 
 
 @pages.route("/contact", methods=["GET", "POST"])
