@@ -32,7 +32,13 @@ def cv():
     formations (catégorie "formation"), competences (le dict de
     competences_par_categorie)."""
     # À FAIRE (étape 3)
-    raise AFaire(3, "cv")
+    
+    return render_template(
+        "cv.html",
+        experiences=db.lister_experiences("pro"),
+        formations=db.lister_experiences("formation"),
+        competences=db.competences_par_categorie(),
+    )
 
 
 @pages.route("/projets")
