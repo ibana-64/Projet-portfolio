@@ -79,7 +79,21 @@ def blog():
     # À FAIRE (étape 3)
     # Indice : request.args.get("page", 1, type=int) convertit en entier, et renvoie 1 en cas d'échec.
     #          Ordre : compter_articles() → paginer(...) → lister_articles(limite=..., decalage=...).
-    raise AFaire(3, "blog")
+    
+    page_demandee = request.args.get("page", 1, type=int)
+    par_page = current_app.config["ARTICLES_PAR_PAGE"]
+    total = db.compter_articles(publies_seulement=True)
+    pagination = paginer(total, page_demandee, par_page)
+    articles = db.lister_articles(
+        publies_seulement=True,
+        limite=par_page,
+        decalage=pagination["decalage"],
+    )
+    return render_template(
+        "blog.html",
+        articles=articles,
+        pagination=pagination,
+    )
 
 
 @pages.route("/blog/<slug>")
