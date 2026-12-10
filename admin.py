@@ -113,7 +113,17 @@ def tableau():
     nb_non_lus (trois entiers)."""
     # À FAIRE (étape 5)
     # Indice : Brouillons = tous les articles moins les publiés.
-    raise AFaire(5, "tableau")
+    
+    nb_publies = db.compter_articles(publies_seulement=True)
+    nb_total = db.compter_articles(publies_seulement=False)
+    nb_brouillons = nb_total - nb_publies
+    nb_non_lus = db.compter_messages_non_lus()
+    return render_template(
+        "admin/tableau.html",
+        nb_publies=nb_publies,
+        nb_brouillons=nb_brouillons,
+        nb_non_lus=nb_non_lus,
+    )
 
 
 @admin.route("/articles")
