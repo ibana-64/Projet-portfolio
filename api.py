@@ -34,7 +34,9 @@ def projets():
     """La liste des projets (dict complets, technologies en liste), filtrée
     par ?techno=... comme la page /projets."""
     # À FAIRE (étape 6)
-    raise AFaire(6, "projets")
+    
+    techno = request.args.get("techno")
+    return jsonify(db.lister_projets(techno=techno))
 
 
 @api.route("/projets/<slug>")
