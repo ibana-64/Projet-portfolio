@@ -88,7 +88,22 @@ def connexion():
     # À FAIRE (étape 5)
     # Indice : Vérifier que "suivant" commence par "/admin/" empêche un lien piégé de vous
     #          renvoyer, après connexion, vers un autre site (« open redirect »).
-    raise AFaire(5, "connexion")
+
+    if request.method == "POST":
+        identifiant = request.form.get("identifiant", "").strip()
+        mot_de_passe = request.form.get("mot_de_passe", "")
+        if verifier_admin(identifiant, mot_de_passe):
+            session["admin"] = identifiant
+            flash("Bienvenue !", "succes")
+            suivant = request.args.get("suivant", "")
+            if suivant.startswith("/admin/"):
+                return redirect(suivant)
+            return redirect(url_for("admin.tableau"))
+
+        flash("Identifiant ou mot de passe incorrect.", "erreur")
+        return render_template("admin/connexion.html"), 401
+
+    return render_template("admin/connexion.html")
 
 
 @admin.route("/")
