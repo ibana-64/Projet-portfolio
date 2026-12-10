@@ -43,7 +43,11 @@ def projets():
 def projet(slug):
     """Un projet ; inconnu → {"erreur": "projet introuvable"} avec le code 404."""
     # À FAIRE (étape 6)
-    raise AFaire(6, "projet")
+    
+    element = db.projet_par_slug(slug)
+    if element is None:
+        return jsonify({"erreur": "projet introuvable"}), 404
+    return jsonify(element)
 
 
 @api.route("/articles")
