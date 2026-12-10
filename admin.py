@@ -131,7 +131,11 @@ def tableau():
 def articles():
     """Gabarit admin/articles.html ; variable : articles (TOUS, brouillons compris)."""
     # À FAIRE (étape 5)
-    raise AFaire(5, "articles")
+
+    return render_template(
+        "admin/articles.html",
+        articles=db.lister_articles(publies_seulement=False),
+    )
 
 
 def lire_formulaire_article(formulaire):
