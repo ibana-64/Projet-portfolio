@@ -79,4 +79,12 @@ def cv():
     """Le CV complet : {"profil": ..., "experiences": [...],
     "formations": [...], "competences": {...}}."""
     # À FAIRE (étape 6)
-    raise AFaire(6, "cv")
+    
+    return jsonify(
+        {
+            "profil": db.lire_profil(),
+            "experiences": db.lister_experiences("pro"),
+            "formations": db.lister_experiences("formation"),
+            "competences": db.competences_par_categorie(),
+        }
+    )
