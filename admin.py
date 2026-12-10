@@ -148,7 +148,19 @@ def lire_formulaire_article(formulaire):
     Une case à cocher non cochée n'est PAS envoyée par le navigateur.
     """
     # À FAIRE (étape 5)
-    raise AFaire(5, "lire_formulaire_article")
+    
+    valeurs = {
+        "titre": formulaire.get("titre", "").strip(),
+        "contenu": formulaire.get("contenu", "").strip(),
+        "publie": "publie" in formulaire,
+    }
+    erreurs = {}
+    if not valeurs["titre"]:
+        erreurs["titre"] = "Le titre est obligatoire."
+    if not valeurs["contenu"]:
+        erreurs["contenu"] = "Le contenu est obligatoire."
+    return valeurs, erreurs
+
 
 
 @admin.route("/articles/nouveau", methods=["GET", "POST"])
