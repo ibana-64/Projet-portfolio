@@ -59,7 +59,19 @@ def articles():
     """
     # À FAIRE (étape 6)
     # Indice : url_for("pages.article", slug=..., _external=True) donne "http://.../blog/le-slug".
-    raise AFaire(6, "articles")
+    
+    liste_articles = db.lister_articles(publies_seulement=True)
+    resultat = [
+        {
+            "titre": art["titre"],
+            "slug": art["slug"],
+            "cree_le": art["cree_le"],
+            "resume": extraire_resume(art["contenu"]),
+            "url": url_for("pages.article", slug=art["slug"], _external=True),
+        }
+        for art in liste_articles
+    ]
+    return jsonify(resultat)
 
 
 @api.route("/cv")
