@@ -249,7 +249,11 @@ def supprimer_article(id_article):
     """POST seulement. Article inconnu → 404 ; sinon supprimer_article,
     flash("Article supprimé.", "succes"), redirect vers la liste."""
     # À FAIRE (étape 5)
-    raise AFaire(5, "supprimer_article")
+    
+    if not db.supprimer_article(id_article):
+        abort(404)
+    flash("Article supprimé.", "succes")
+    return redirect(url_for("admin.articles"))
 
 
 @admin.route("/messages/<int:id_message>/lu", methods=["POST"])
