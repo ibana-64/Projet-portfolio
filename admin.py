@@ -174,7 +174,29 @@ def nouvel_article():
     redirect vers la liste des articles d'administration.
     """
     # À FAIRE (étape 5)
-    raise AFaire(5, "nouvel_article")
+    
+    if request.method == "POST":
+        valeurs, erreurs = lire_formulaire_article(request.form)
+        if erreurs:
+            return (
+                render_template(
+                    "admin/article_form.html",
+                    valeurs=valeurs,
+                    erreurs=erreurs,
+                    article=None,
+                ),
+                400,
+            )
+        db.creer_article(valeurs["titre"], valeurs["contenu"], valeurs["publie"])
+        flash("Article créé.", "succes")
+        return redirect(url_for("admin.articles"))
+
+    return render_template(
+        "admin/article_form.html",
+        valeurs={"titre": "", "contenu": "", "publie": False},
+        erreurs={},
+        article=None,
+    )
 
 
 @admin.route("/articles/<int:id_article>/modifier", methods=["GET", "POST"])
