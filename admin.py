@@ -64,7 +64,14 @@ def verifier_admin(identifiant, mot_de_passe):
     avec ==, on appelle check_password_hash(hachage, mot_de_passe)."""
     # À FAIRE (étape 5)
     # Indice : db.requete(...) renvoie None si la table admin est vide : renvoyez alors False.
-    raise AFaire(5, "verifier_admin")
+    
+    compte = db.requete("SELECT * FROM admin WHERE id = 1", une=True)
+    if compte is None:
+        return False
+    if identifiant != compte["identifiant"]:
+        return False
+    return check_password_hash(compte["mot_de_passe_hash"], mot_de_passe)
+
 
 
 @admin.route("/connexion", methods=["GET", "POST"])
