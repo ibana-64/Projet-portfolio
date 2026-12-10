@@ -208,7 +208,39 @@ def modifier_article(id_article):
     modifier_article et flash("Article modifié.", "succes")."""
     # À FAIRE (étape 5)
     # Indice : <int:id_article> dans l'URL : Flask convertit en entier et donne 404 si ce n'en est pas un.
-    raise AFaire(5, "modifier_article")
+    
+    art = db.article_par_id(id_article)
+    if art is None:
+        abort(404)
+
+    if request.method == "POST":
+        valeurs, erreurs = lire_formulaire_article(request.form)
+        if erreurs:
+            return (
+                render_template(
+                    "admin/article_form.html",
+                    valeurs=valeurs,
+                    erreurs=erreurs,
+                    article=art,
+                ),
+                400,
+            )
+        db.modifier_article(id_article, valeurs["titre"], valeurs["contenu"], valeurs["publie"])
+        art_maj = db.article_par_id(id_article)
+        flash("Article modifié.", "succes")
+        return redirect(url_for("admin.articles"))
+
+    valeurs = {
+        "titre": art["titre"],
+        "contenu": art["contenu"],
+        "publie": bool(art["publie"]),
+    }
+    return render_template(
+        "admin/article_form.html",
+        valeurs=valeurs,
+        erreurs={},
+        article=art,
+    )
 
 
 @admin.route("/articles/<int:id_article>/supprimer", methods=["POST"])
