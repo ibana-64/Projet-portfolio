@@ -262,4 +262,6 @@ def message_lu(id_message):
     """POST seulement. Message inconnu → 404 ; sinon marquer_lu puis
     redirect vers la liste des messages (pas de flash)."""
     # À FAIRE (étape 5)
-    raise AFaire(5, "message_lu")
+    if not db.marquer_lu(id_message):
+        abort(404)
+    return redirect(url_for("admin.messages"))
