@@ -53,18 +53,13 @@ CREATE TABLE projets (
     date          TEXT NOT NULL   -- « AAAA-MM »
 );
 
--- À FAIRE (étape 2) : écrivez ici les deux CREATE TABLE.
--- Indice : Table articles : id (clé auto-incrémentée), titre, slug (unique), contenu,
---          publie (entier 0 ou 1, 0 par défaut), cree_le (texte, obligatoire), modifie_le (texte, facultatif).
---          Table messages : id, nom, email, sujet (facultatif), contenu, recu_le (texte, obligatoire),
---          lu (entier 0 ou 1, 0 par défaut).  Modèle : la table projets ci-dessus.
-
 CREATE TABLE articles (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     titre       TEXT NOT NULL,
     slug        TEXT NOT NULL UNIQUE,
     contenu     TEXT NOT NULL,
     publie      INTEGER NOT NULL DEFAULT 0,
+    vues        INTEGER NOT NULL DEFAULT 0,
     cree_le     TEXT NOT NULL,
     modifie_le  TEXT
 );

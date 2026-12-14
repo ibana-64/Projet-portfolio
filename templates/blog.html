@@ -1,10 +1,20 @@
 {#- Variables attendues :
       articles     les articles de la page (liste)
-      pagination   le dict renvoyé par paginer() -#}
+      pagination   le dict renvoyé par paginer()
+      q            le texte recherché (chaîne ou None) -#}
 {% extends "base.html" %}
 {% block titre %}Blog{% endblock %}
 {% block contenu %}
 <h1>Blog</h1>
+
+<form method="get" action="{{ url_for('pages.blog') }}">
+  <input type="text" name="q" placeholder="Rechercher un article..." value="{% if q %}{{ q }}{% endif %}">
+  <button type="submit">Rechercher</button>
+  {% if q %}
+    <a href="{{ url_for('pages.blog') }}">Tout afficher</a>
+  {% endif %}
+</form>
+
 {% for article in articles %}
 <article class="extrait">
   <h2><a href="{{ url_for('pages.article', slug=article.slug) }}">{{ article.titre }}</a></h2>
@@ -12,14 +22,18 @@
   <p>{{ article.contenu | resume }}</p>
 </article>
 {% else %}
-<p>Aucun article publié pour l'instant.</p>
+  {% if q %}
+    <p>Aucun article trouvé pour « {{ q }} ».</p>
+  {% else %}
+    <p>Aucun article publié pour l'instant.</p>
+  {% endif %}
 {% endfor %}
 
 {% if pagination.nb_pages > 1 %}
 <nav class="pagination">
-  {% if pagination.precedente %}<a href="{{ url_for('pages.blog', page=pagination.precedente) }}">← Plus récents</a>{% endif %}
+  {% if pagination.precedente %}<a href="{{ url_for('pages.blog', page=pagination.precedente, q=q) }}">← Plus récents</a>{% endif %}
   <span>Page {{ pagination.page }} / {{ pagination.nb_pages }}</span>
-  {% if pagination.suivante %}<a href="{{ url_for('pages.blog', page=pagination.suivante) }}">Plus anciens →</a>{% endif %}
+  {% if pagination.suivante %}<a href="{{ url_for('pages.blog', page=pagination.suivante, q=q) }}">Plus anciens →</a>{% endif %}
 </nav>
 {% endif %}
 {% endblock %}

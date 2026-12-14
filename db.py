@@ -175,6 +175,16 @@ def projet_par_slug(slug):
     return projet
 
 
+def projet_par_id(id_projet):
+    """Le projet dont l'id est donné (technologies en liste), ou None."""
+    projet = requete("SELECT * FROM projets WHERE id = ?", (id_projet,), une=True)
+    if projet is None:
+        return None
+
+    projet["technologies"] = liste_technologies(projet["technologies"])
+    return projet
+
+
 def toutes_technologies():
     """Toutes les technologies citées par au moins un projet, sans doublon."""
     deja_vues = []
@@ -190,28 +200,95 @@ def toutes_technologies():
     return sorted(technologies, key=str.lower)
 
 
+def slug_projet_disponible(titre):
+    """Un slug pour `titre` qu'aucun projet n'utilise encore."""
+    base = slugifier(titre)
+    candidat = base
+    compteur = 2
+
+    while requete("SELECT id FROM projets WHERE slug = ?", (candidat,), une=True) is not None:
+        candidat = base + "-" + str(compteur)
+        compteur = compteur + 1
+
+    return candidat
+
+
+def creer_projet(titre, resume, description, technologies, lien_code, lien_demo, date):
+    """Insère un projet et renvoie son id."""
+    slug = slug_projet_disponible(titre)
+    if isinstance(technologies, list):
+        technologies = ", ".join(technologies)
+
+    sql = """INSERT INTO projets (titre, slug, resume, description, technologies, lien_code, lien_demo, date)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)"""
+    curseur = executer(
+        sql,
+        (titre, slug, resume, description, technologies, lien_code or None, lien_demo or None, date),
+    )
+    return curseur.lastrowid
+
+
+def modifier_projet(id_projet, titre, resume, description, technologies, lien_code, lien_demo, date):
+    """Met à jour un projet existant."""
+    if isinstance(technologies, list):
+        technologies = ", ".join(technologies)
+
+    sql = """UPDATE projets
+             SET titre = ?, resume = ?, description = ?, technologies = ?, lien_code = ?, lien_demo = ?, date = ?
+             WHERE id = ?"""
+    curseur = executer(
+        sql,
+        (titre, resume, description, technologies, lien_code or None, lien_demo or None, date, id_projet),
+    )
+    return curseur.rowcount > 0
+
+
+def supprimer_projet(id_projet):
+    """Supprime le projet. Renvoie True s'il existait, False sinon."""
+    curseur = executer("DELETE FROM projets WHERE id = ?", (id_projet,))
+    return curseur.rowcount > 0
+
+
 # --------------------------------------------------------------------------
 # Articles du blog
 # --------------------------------------------------------------------------
-def compter_articles(publies_seulement=True):
-    """Nombre d'articles (seulement les publiés, ou tous)."""
-    sql = "SELECT COUNT(*) AS n FROM articles"
-    if publies_seulement:
-        sql = sql + " WHERE publie = 1"
+def compter_articles(publies_seulement=True, recherche=None):
+    """Nombre d'articles (seulement les publiés, ou tous, avec recherche optionnelle)."""
+    conditions = []
+    params = []
 
-    ligne = requete(sql, une=True)
+    if publies_seulement:
+        conditions.append("publie = 1")
+    if recherche:
+        conditions.append("(titre LIKE ? OR contenu LIKE ?)")
+        motif = f"%{recherche}%"
+        params.extend([motif, motif])
+
+    sql = "SELECT COUNT(*) AS n FROM articles"
+    if conditions:
+        sql = sql + " WHERE " + " AND ".join(conditions)
+
+    ligne = requete(sql, tuple(params), une=True)
     if ligne is None:
         return 0
     return ligne["n"]
 
 
-def lister_articles(publies_seulement=True, limite=None, decalage=0):
+def lister_articles(publies_seulement=True, limite=None, decalage=0, recherche=None):
     """Les articles, du plus récent au plus ancien."""
-    sql = "SELECT * FROM articles"
+    conditions = []
     params = []
 
     if publies_seulement:
-        sql = sql + " WHERE publie = 1"
+        conditions.append("publie = 1")
+    if recherche:
+        conditions.append("(titre LIKE ? OR contenu LIKE ?)")
+        motif = f"%{recherche}%"
+        params.extend([motif, motif])
+
+    sql = "SELECT * FROM articles"
+    if conditions:
+        sql = sql + " WHERE " + " AND ".join(conditions)
 
     sql = sql + " ORDER BY cree_le DESC, id DESC"
 
@@ -277,6 +354,12 @@ def modifier_article(id_article, titre, contenu, publie):
 
     sql = "UPDATE articles SET titre = ?, contenu = ?, publie = ?, modifie_le = ? WHERE id = ?"
     curseur = executer(sql, (titre, contenu, est_publie, date_modif, id_article))
+    return curseur.rowcount > 0
+
+
+def incrementer_vues(id_article):
+    """Incrémente de 1 le compteur de vues d'un article."""
+    curseur = executer("UPDATE articles SET vues = vues + 1 WHERE id = ?", (id_article,))
     return curseur.rowcount > 0
 
 

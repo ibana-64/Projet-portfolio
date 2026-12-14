@@ -67,22 +67,28 @@ def projet(slug):
 
 @pages.route("/blog")
 def blog():
-    """Gabarit blog.html ; variables : articles, pagination."""
+    """Gabarit blog.html ; variables : articles, pagination, q."""
     page_demandee = request.args.get("page", 1, type=int)
+    recherche = request.args.get("q", "").strip()
+    if recherche == "":
+        recherche = None
+
     par_page = current_app.config["ARTICLES_PAR_PAGE"]
 
-    total_articles = db.compter_articles(publies_seulement=True)
+    total_articles = db.compter_articles(publies_seulement=True, recherche=recherche)
     infos_pagination = paginer(total_articles, page_demandee, par_page)
     liste_articles = db.lister_articles(
         publies_seulement=True,
         limite=par_page,
         decalage=infos_pagination["decalage"],
+        recherche=recherche,
     )
 
     return render_template(
         "blog.html",
         articles=liste_articles,
         pagination=infos_pagination,
+        q=recherche,
     )
 
 
@@ -93,6 +99,7 @@ def article(slug):
     if l_article is None:
         abort(404)
 
+    db.incrementer_vues(l_article["id"])
     temps_lecture = temps_de_lecture(l_article["contenu"])
 
     return render_template(

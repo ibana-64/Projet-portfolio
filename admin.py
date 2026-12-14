@@ -2,11 +2,11 @@
 
 Vous seul(e) devez pouvoir écrire un article ou lire vos messages.
 Principe :
-  1. /admin/connexion vérifie l'identifiant et le mot de passe ;
-  2. s'ils sont bons, on écrit session["admin"] = identifiant. Flask range
+1. /admin/connexion vérifie l'identifiant et le mot de passe ;
+2. s'ils sont bons, on écrit session["admin"] = identifiant. Flask range
      la session dans un cookie SIGNÉ avec la clé secrète : le visiteur peut
      le lire mais pas le falsifier ;
-  3. chaque route protégée porte le décorateur @login_requis (fourni), qui
+3. chaque route protégée porte le décorateur @login_requis (fourni), qui
      renvoie vers /admin/connexion si session ne contient pas "admin".
 
 Les routes qui MODIFIENT quelque chose n'acceptent que POST : un simple
@@ -220,3 +220,185 @@ def message_lu(id_message):
         abort(404)
 
     return redirect(url_for("admin.messages"))
+
+
+# --------------------------------------------------------------------------
+# Extension : gestion des projets dans l'administration
+# --------------------------------------------------------------------------
+@admin.route("/projets")
+@login_requis
+def projets():
+    """Gabarit admin/projets.html ; variable : projets."""
+    tous_les_projets = db.lister_projets()
+
+    return render_template(
+        "admin/projets.html",
+        projets=tous_les_projets,
+    )
+
+
+def lire_formulaire_projet(formulaire):
+    """Lit le formulaire de projet ; renvoie (valeurs, erreurs)."""
+    titre = formulaire.get("titre", "").strip()
+    resume = formulaire.get("resume", "").strip()
+    description = formulaire.get("description", "").strip()
+    technologies = formulaire.get("technologies", "").strip()
+    lien_code = formulaire.get("lien_code", "").strip()
+    lien_demo = formulaire.get("lien_demo", "").strip()
+    date = formulaire.get("date", "").strip()
+
+    valeurs = {
+        "titre": titre,
+        "resume": resume,
+        "description": description,
+        "technologies": technologies,
+        "lien_code": lien_code,
+        "lien_demo": lien_demo,
+        "date": date,
+    }
+
+    erreurs = {}
+    if titre == "":
+        erreurs["titre"] = "Le titre est obligatoire."
+    if resume == "":
+        erreurs["resume"] = "Le résumé est obligatoire."
+    if description == "":
+        erreurs["description"] = "La description est obligatoire."
+    if date == "":
+        erreurs["date"] = "La date est obligatoire (format AAAA-MM)."
+
+    return valeurs, erreurs
+
+
+@admin.route("/projets/nouveau", methods=["GET", "POST"])
+@login_requis
+def nouveau_projet():
+    """Gabarit admin/projet_form.html ; variables : valeurs, erreurs, projet."""
+    if request.method == "POST":
+        valeurs, erreurs = lire_formulaire_projet(request.form)
+        if len(erreurs) > 0:
+            return render_template(
+                "admin/projet_form.html",
+                valeurs=valeurs,
+                erreurs=erreurs,
+                projet=None,
+            ), 400
+
+        if valeurs["lien_code"] == "":
+            lien_code_bdd = None
+        else:
+            lien_code_bdd = valeurs["lien_code"]
+
+        if valeurs["lien_demo"] == "":
+            lien_demo_bdd = None
+        else:
+            lien_demo_bdd = valeurs["lien_demo"]
+
+        db.creer_projet(
+            valeurs["titre"],
+            valeurs["resume"],
+            valeurs["description"],
+            valeurs["technologies"],
+            lien_code_bdd,
+            lien_demo_bdd,
+            valeurs["date"],
+        )
+        flash("Projet créé.", "succes")
+        return redirect(url_for("admin.projets"))
+
+    valeurs_vides = {
+        "titre": "",
+        "resume": "",
+        "description": "",
+        "technologies": "",
+        "lien_code": "",
+        "lien_demo": "",
+        "date": "",
+    }
+    return render_template(
+        "admin/projet_form.html",
+        valeurs=valeurs_vides,
+        erreurs={},
+        projet=None,
+    )
+
+
+@admin.route("/projets/<int:id_projet>/modifier", methods=["GET", "POST"])
+@login_requis
+def modifier_projet(id_projet):
+    """Même gabarit que nouveau_projet, avec projet = le projet modifié."""
+    proj = db.projet_par_id(id_projet)
+    if proj is None:
+        abort(404)
+
+    if request.method == "POST":
+        valeurs, erreurs = lire_formulaire_projet(request.form)
+        if len(erreurs) > 0:
+            return render_template(
+                "admin/projet_form.html",
+                valeurs=valeurs,
+                erreurs=erreurs,
+                projet=proj,
+            ), 400
+
+        if valeurs["lien_code"] == "":
+            lien_code_bdd = None
+        else:
+            lien_code_bdd = valeurs["lien_code"]
+
+        if valeurs["lien_demo"] == "":
+            lien_demo_bdd = None
+        else:
+            lien_demo_bdd = valeurs["lien_demo"]
+
+        db.modifier_projet(
+            id_projet,
+            valeurs["titre"],
+            valeurs["resume"],
+            valeurs["description"],
+            valeurs["technologies"],
+            lien_code_bdd,
+            lien_demo_bdd,
+            valeurs["date"],
+        )
+        flash("Projet modifié.", "succes")
+        return redirect(url_for("admin.projets"))
+
+    texte_technologies = ", ".join(proj["technologies"])
+    if proj["lien_code"] is None:
+        texte_lien_code = ""
+    else:
+        texte_lien_code = proj["lien_code"]
+
+    if proj["lien_demo"] is None:
+        texte_lien_demo = ""
+    else:
+        texte_lien_demo = proj["lien_demo"]
+
+    valeurs = {
+        "titre": proj["titre"],
+        "resume": proj["resume"],
+        "description": proj["description"],
+        "technologies": texte_technologies,
+        "lien_code": texte_lien_code,
+        "lien_demo": texte_lien_demo,
+        "date": proj["date"],
+    }
+    return render_template(
+        "admin/projet_form.html",
+        valeurs=valeurs,
+        erreurs={},
+        projet=proj,
+    )
+
+
+@admin.route("/projets/<int:id_projet>/supprimer", methods=["POST"])
+@login_requis
+def supprimer_projet(id_projet):
+    """POST seulement. Projet inconnu → 404 ; sinon supprime et redirige."""
+    supprime = db.supprimer_projet(id_projet)
+    if supprime == False:
+        abort(404)
+
+    flash("Projet supprimé.", "succes")
+    return redirect(url_for("admin.projets"))
