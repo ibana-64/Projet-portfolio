@@ -17,12 +17,12 @@ import sqlite3
 from config import Config
 
 PROFIL = {
-    "nom": "Camille Martin",
-    "titre": "Étudiante ingénieure — développement logiciel",
-    "bio": "Je termine ma deuxième année d'école d'ingénieurs. J'aime les "
-           "programmes simples qui rendent service, et je cherche un stage "
-           "de quatre mois en développement Python à partir de juin.",
-    "email": "camille.martin@exemple.fr",
+    "nom": "Baptiste CHAUMONT",
+    "titre": "Étudiante ingénieure — Génie thermique et énergie",
+    "bio": "Je suis étudiant en 3e année à l'INSA Strasbourg, spécialisé en génie thermique et énergie."
+           "Je recherche une alterance de trois ans à partir de septembre 2026 dans le domaine"
+           "du génie climatique et énergétique.",
+    "email": "baptiste.chaumont@insa-strasbourg.fr",
     "ville": "Strasbourg",
     "github": "https://github.com/exemple",
     "linkedin": None,
@@ -30,22 +30,22 @@ PROFIL = {
 
 # (categorie, titre, organisation, lieu, debut, fin, description)
 EXPERIENCES = [
-    ("pro", "Stage d'été — assistante informatique", "Mairie de Sélestat",
-     "Sélestat", "2025-07", "2025-08",
-     "Inventaire du parc informatique, script Python de suivi des prêts de matériel."),
-    ("pro", "Animatrice de colonie de vacances", "Ligue de l'enseignement",
-     "Vosges", "2024-07", "2024-08", "Encadrement d'enfants de 8 à 12 ans."),
+    ("pro", "Alternant Chargé d'affaire", "Clauger",
+     "Schiltigheim", "2025-09", "2029-08",
+     "Gestion de projets de reffroidissement industriels, relation client/fournisseur."),
+    ("pro", "Alternant techncien fluide", "Territoire Habitat",
+     "Belfort", "2024-09", "2025-08", "Gestion des chaufferies, études de faisabilité pour des réhabiliations de chaufferies, suivies de consommation d'énergie."),
     ("formation", "Cycle ingénieur", "INSA Strasbourg", "Strasbourg",
-     "2024-09", None, "Cours de programmation Python, C et C++."),
-    ("formation", "Baccalauréat général", "Lycée Kléber", "Strasbourg",
-     "2021-09", "2024-06", "Spécialités mathématiques et NSI, mention bien."),
+     "2026-09", None, "Spécalité Génie Thermique, Enerégtique et environnement."),
+    ("formation", "Baccalauréat technologique", "Lycée Raoul Follereau", "Belfort",
+     "2021-09", "2022-06", "Spécialités Energie et Environnement."),
 ]
 
 # (nom, categorie, niveau de 1 à 5)
 COMPETENCES = [
-    ("Python", "Langages", 4), ("C", "Langages", 3), ("SQL", "Langages", 2),
+    ("Python", "Langages", 1), ("Autocad", "Outils", 4), ("Excel", "Outils", 4),
     ("Git", "Outils", 3), ("Flask", "Outils", 3), ("Linux", "Outils", 2),
-    ("Anglais", "Langues", 4), ("Allemand", "Langues", 2),
+    ("Anglais", "Langues", 4), ("Allemand", "Langues", 1),
 ]
 
 # (titre, slug, resume, description, technologies, lien_code, lien_demo, date)
