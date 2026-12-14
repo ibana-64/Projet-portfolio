@@ -12,7 +12,7 @@
     <p class="periode">{{ e.debut | periode(e.fin) }} <span class="duree">({{ e.debut | duree(e.fin) }})</span></p>
     <h3>{{ e.titre }}</h3>
     <p class="organisation">{{ e.organisation }}{% if e.lieu %}, {{ e.lieu }}{% endif %}</p>
-    {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+    {% if e.description %}<p style="white-space: pre-line;">{{ e.description }}</p>{% endif %}
   </li>
   {% else %}
   <li>Rien pour l'instant.</li>
