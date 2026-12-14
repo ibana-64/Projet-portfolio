@@ -44,259 +44,184 @@ def liste_technologies(chaine):
 # À écrire
 # --------------------------------------------------------------------------
 def slugifier(titre):
-    """Transforme un titre en « slug », le morceau d'URL qui l'identifie.
+    """Transforme un titre en « slug », le morceau d'URL qui l'identifie."""
+    sans_accents = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode()
+    texte_min = sans_accents.lower()
 
-    >>> slugifier("Mon Premier Article !")
-    'mon-premier-article'
-    >>> slugifier("  Été 2026 : bilan & perspectives ")
-    'ete-2026-bilan-perspectives'
-    >>> slugifier("???")
-    'sans-titre'
-
-    Règles : minuscules ; accents retirés ; toute suite de caractères qui
-    ne sont ni des lettres ni des chiffres devient UN seul tiret ; pas de
-    tiret au début ni à la fin ; « sans-titre » si rien ne reste.
-    """
-    # À FAIRE (étape 1)
-    # Indice : Pour retirer les accents :
-    #              sans_accents = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode()
-    #          Parcourez ensuite les caractères : c.isalnum() dit si c est une lettre ou un chiffre.
-  
-    sans_accents = (
-        unicodedata.normalize("NFKD", titre.lower())
-        .encode("ascii", "ignore")
-        .decode()
-    )
-    morceaux = []
-    tirets_en_cours = False
-    for caractere in sans_accents:
-        if caractere.isalnum():
-            morceaux.append(caractere)
-            tirets_en_cours = False
+    resultat = ""
+    for c in texte_min:
+        if c.isalnum():
+            resultat = resultat + c
         else:
-            if not tirets_en_cours:
-                morceaux.append("-")
-                tirets_en_cours = True
+            if len(resultat) > 0 and resultat[-1] != "-":
+                resultat = resultat + "-"
 
-    slug = "".join(morceaux).strip("-")
-    return slug if slug else "sans-titre"
+    resultat = resultat.strip("-")
+
+    if resultat == "":
+        return "sans-titre"
+    return resultat
+
 
 def email_valide(email):
-    """Vérification SIMPLE d'une adresse électronique.
-
-    Valide si : aucun espace ; exactement un « @ » ; au moins un caractère
-    avant le « @ » ; après le « @ », un point qui n'est ni le premier ni
-    le dernier caractère.
-
-    >>> email_valide("camille.martin@exemple.fr")
-    True
-    >>> email_valide("camille@exemple")
-    False
-    """
-    # À FAIRE (étape 1)
-    # Indice : email.count("@"), email.split("@"), partie.startswith("."), partie.endswith(".")
-
-    if not email or any(c.isspace() for c in email):
+    """Vérification SIMPLE d'une adresse électronique."""
+    if " " in email:
         return False
+
     if email.count("@") != 1:
         return False
 
-    avant, apres = email.split("@")
-    if not avant:
+    parties = email.split("@")
+    avant = parties[0]
+    apres = parties[1]
+
+    if len(avant) == 0:
         return False
-    if "." not in apres or apres.startswith(".") or apres.endswith("."):
+
+    if "." not in apres:
+        return False
+
+    if apres.startswith(".") or apres.endswith("."):
         return False
 
     return True
 
+
 def valider_contact(formulaire):
-    """Vérifie le formulaire de contact ; renvoie un dict {champ: message}.
-
-    `formulaire` se comporte comme un dict (clés "nom", "email", "sujet",
-    "message") ; une clé peut manquer. Les espaces au début et à la fin des
-    valeurs ne comptent pas. Règles, et messages EXACTS attendus :
-
-      nom     obligatoire, 2 à 100 caractères
-              "Indiquez votre nom (2 à 100 caractères)."
-      email   doit être valide (email_valide)
-              "Adresse électronique invalide."
-      sujet   facultatif, 150 caractères au plus
-              "Le sujet ne doit pas dépasser 150 caractères."
-      message obligatoire, 10 à 2000 caractères
-              "Le message doit faire entre 10 et 2000 caractères."
-
-    Un dict VIDE signifie : tout est correct.
-    """
-    # À FAIRE (étape 1)
-    # Indice : valeur = formulaire.get("nom", "").strip()  puis un if par règle.
-    
+    """Vérifie le formulaire de contact ; renvoie un dict {champ: message}."""
     erreurs = {}
 
-    nom = (formulaire.get("nom") or "").strip()
-    if not (2 <= len(nom) <= 100):
+    nom = formulaire.get("nom", "").strip()
+    email = formulaire.get("email", "").strip()
+    sujet = formulaire.get("sujet", "").strip()
+    message = formulaire.get("message", "").strip()
+
+    if len(nom) < 2 or len(nom) > 100:
         erreurs["nom"] = "Indiquez votre nom (2 à 100 caractères)."
 
-    email = (formulaire.get("email") or "").strip()
     if not email_valide(email):
         erreurs["email"] = "Adresse électronique invalide."
 
-    sujet = (formulaire.get("sujet") or "").strip()
     if len(sujet) > 150:
         erreurs["sujet"] = "Le sujet ne doit pas dépasser 150 caractères."
 
-    message = (formulaire.get("message") or "").strip()
-    if not (10 <= len(message) <= 2000):
+    if len(message) < 10 or len(message) > 2000:
         erreurs["message"] = "Le message doit faire entre 10 et 2000 caractères."
 
     return erreurs
 
 
 def formater_periode(debut, fin):
-    """Met en forme une période « AAAA-MM » → texte lisible.
+    """Met en forme une période « AAAA-MM » → texte lisible."""
+    def formater_une_date(date_str):
+        morceaux = date_str.split("-")
+        annee = morceaux[0]
+        numero_mois = int(morceaux[1])
+        nom_mois = MOIS[numero_mois - 1]
+        return nom_mois + " " + annee
 
-    >>> formater_periode("2023-09", "2025-06")
-    'sept. 2023 – juin 2025'
-    >>> formater_periode("2025-09", None)
-    "sept. 2025 – aujourd'hui"
+    texte_debut = formater_une_date(debut)
 
-    Le tiret est le caractère « – » (tiret demi-cadratin), entouré
-    d'espaces. Utilisez la liste MOIS.
-    """
-    # À FAIRE (étape 1)
-    # Indice : "2023-09".split("-") donne ["2023", "09"] ; int("09") vaut 9 ; MOIS[8] est "sept.".
-    #          Écrivez une petite fonction locale qui formate UNE date, et appelez-la deux fois.
+    if fin is None:
+        texte_fin = "aujourd'hui"
+    else:
+        texte_fin = formater_une_date(fin)
 
-    def formater_date(date_str):
-        annee, mois = date_str.split("-")
-        return f"{MOIS[int(mois) - 1]} {annee}"
+    return texte_debut + " – " + texte_fin
 
-    texte_debut = formater_date(debut)
-    texte_fin = formater_date(fin) if fin else "aujourd'hui"
-    return f"{texte_debut} – {texte_fin}"
 
 def duree(debut, fin, aujourdhui):
-    """Durée d'une période, en texte : "8 mois", "1 an", "2 ans 3 mois".
+    """Durée d'une période, en texte : "8 mois", "1 an", "2 ans 3 mois"."""
+    d_parts = debut.split("-")
+    annee_debut = int(d_parts[0])
+    mois_debut = int(d_parts[1])
 
-    `debut` et `fin` sont au format « AAAA-MM » ; `fin` vaut None pour une
-    période en cours, on prend alors `aujourdhui` (même format). Le mois de
-    début et le mois de fin comptent tous les deux :
+    if fin is None:
+        f_parts = aujourdhui.split("-")
+    else:
+        f_parts = fin.split("-")
 
-    >>> duree("2025-01", "2025-01", "2026-11")
-    '1 mois'
-    >>> duree("2024-09", "2025-08", "2026-11")
-    '1 an'
-    >>> duree("2023-09", None, "2026-11")
-    '3 ans 3 mois'
-    """
-    # À FAIRE (étape 1)
-    # Indice : Comptez tout en mois : (annee_fin - annee_debut) * 12 + (mois_fin - mois_debut) + 1,
-    #          puis // 12 et % 12. Attention au singulier « an » et à « mois » (invariable).
-  
-    fin_effective = fin if fin else aujourdhui
-    annee_debut, mois_debut = (int(x) for x in debut.split("-"))
-    annee_fin, mois_fin = (int(x) for x in fin_effective.split("-"))
+    annee_fin = int(f_parts[0])
+    mois_fin = int(f_parts[1])
 
     total_mois = (annee_fin - annee_debut) * 12 + (mois_fin - mois_debut) + 1
-    annees = total_mois // 12
+    ans = total_mois // 12
     mois = total_mois % 12
 
-    parties = []
-    if annees > 0:
-        parties.append(f"{annees} {'an' if annees == 1 else 'ans'}")
-    if mois > 0 or not parties:
-        parties.append(f"{mois} mois")
+    morceaux = []
+    if ans == 1:
+        morceaux.append("1 an")
+    elif ans > 1:
+        morceaux.append(str(ans) + " ans")
 
-    return " ".join(parties)
+    if mois > 0:
+        morceaux.append(str(mois) + " mois")
+
+    return " ".join(morceaux)
+
 
 def decouper_paragraphes(texte):
-    """Découpe un texte en paragraphes (séparés par au moins une ligne vide).
-
-    Dans un paragraphe, les retours à la ligne deviennent des espaces.
-    Les paragraphes vides disparaissent.
-
-    >>> decouper_paragraphes("Bonjour\\ntout le monde.\\n\\n\\nSecond.\\n")
-    ['Bonjour tout le monde.', 'Second.']
-    """
-    # À FAIRE (étape 1)
-    # Indice : Une ligne vide est une ligne dont line.strip() == "". Accumulez les lignes du
-    #          paragraphe courant dans une liste ; à chaque ligne vide, fermez le paragraphe.
-
+    """Découpe un texte en paragraphes (séparés par au moins une ligne vide)."""
     paragraphes = []
-    courant = []
+    paragraphe_courant = []
 
     for ligne in texte.splitlines():
-        ligne_propre = ligne.strip()
-        if ligne_propre == "":
-            if courant:
-                paragraphes.append(" ".join(courant))
-                courant = []
+        if ligne.strip() == "":
+            if len(paragraphe_courant) > 0:
+                paragraphes.append(" ".join(paragraphe_courant))
+                paragraphe_courant = []
         else:
-            courant.append(ligne_propre)
+            paragraphe_courant.append(ligne.strip())
 
-    if courant:
-        paragraphes.append(" ".join(courant))
+    if len(paragraphe_courant) > 0:
+        paragraphes.append(" ".join(paragraphe_courant))
 
     return paragraphes
 
+
 def extraire_resume(texte, longueur=160):
-    """Début du texte, pour les listes d'articles.
+    """Début du texte, pour les listes d'articles."""
+    texte_propre = " ".join(texte.split())
 
-    Si le texte (espaces multiples et retours à la ligne réduits à un seul
-    espace) tient en `longueur` caractères, il est renvoyé tel quel. Sinon
-    on garde les mots ENTIERS qui tiennent dans `longueur` caractères et on
-    ajoute « … » (un seul caractère).
+    if len(texte_propre) <= longueur:
+        return texte_propre
 
-    >>> extraire_resume("Un texte court.")
-    'Un texte court.'
-    >>> extraire_resume("un deux trois quatre", 12)
-    'un deux…'
-    """
-    # À FAIRE (étape 1)
-    # Indice : " ".join(texte.split()) normalise les espaces. Ajoutez ensuite les mots un à un
-    #          tant que la longueur reste <= longueur.
-    
-    normalise = " ".join(texte.split())
-    if len(normalise) <= longueur:
-        return normalise
+    mots = texte_propre.split(" ")
+    resume = ""
 
-    mots = normalise.split(" ")
-    retenus = []
     for mot in mots:
-        candidat = " ".join(retenus + [mot])
+        if resume == "":
+            candidat = mot
+        else:
+            candidat = resume + " " + mot
+
         if len(candidat) <= longueur:
-            retenus.append(mot)
+            resume = candidat
         else:
             break
 
-    if not retenus:
-        return "…"
-    return f"{' '.join(retenus)}…"
+    return resume + "…"
+
 
 def paginer(nb_elements, page, par_page):
-    """Calcule la pagination d'une liste de `nb_elements` éléments.
-
-    Renvoie un dict :
-      "page"       la page affichée, ramenée entre 1 et nb_pages ;
-      "nb_pages"   au moins 1 (une liste vide a une page, vide) ;
-      "decalage"   le nombre d'éléments à sauter (OFFSET en SQL) ;
-      "precedente" le numéro de la page précédente, ou None ;
-      "suivante"   le numéro de la page suivante, ou None.
-
-    >>> paginer(12, 2, 5)
-    {'page': 2, 'nb_pages': 3, 'decalage': 5, 'precedente': 1, 'suivante': 3}
-    """
-    # À FAIRE (étape 1)
-    # Indice : nb_pages = math.ceil(nb_elements / par_page), mais jamais moins de 1.
-    #          min() et max() ramènent la page dans l'intervalle.
-   
+    """Calcule la pagination d'une liste de `nb_elements` éléments."""
     nb_pages = max(1, math.ceil(nb_elements / par_page))
-    page_courante = min(max(1, page), nb_pages)
-    decalage = (page_courante - 1) * par_page
-    precedente = page_courante - 1 if page_courante > 1 else None
-    suivante = page_courante + 1 if page_courante < nb_pages else None
+
+    page_affichee = max(1, min(page, nb_pages))
+    decalage = (page_affichee - 1) * par_page
+
+    if page_affichee > 1:
+        precedente = page_affichee - 1
+    else:
+        precedente = None
+
+    if page_affichee < nb_pages:
+        suivante = page_affichee + 1
+    else:
+        suivante = None
 
     return {
-        "page": page_courante,
+        "page": page_affichee,
         "nb_pages": nb_pages,
         "decalage": decalage,
         "precedente": precedente,
