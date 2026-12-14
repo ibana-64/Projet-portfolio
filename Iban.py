@@ -83,7 +83,7 @@ EXPERIENCES = [
         "Cycle ingénieur — Génie thermique, énergétique et environnement",
         "INSA",
         "Strasbourg (67)",
-        "2024-09",
+        "2026-09",
         None,  # None = en cours (mets "AAAA-MM" si terminé)
         "Spécialité Génie Thermique, Énergétique et Environnement.",
     ),
