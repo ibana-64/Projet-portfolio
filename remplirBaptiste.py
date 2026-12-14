@@ -31,20 +31,24 @@ PROFIL = {
 # (categorie, titre, organisation, lieu, debut, fin, description)
 EXPERIENCES = [
     ("pro", "Alternant Chargé d'affaire", "Clauger",
-     "Schiltigheim", "2025-09", "2029-08",
+     "Schiltigheim", "2026-09", None,
      "Gestion de projets de reffroidissement industriels, relation client/fournisseur."),
     ("pro", "Alternant techncien fluide", "Territoire Habitat",
      "Belfort", "2024-09", "2025-08", "Gestion des chaufferies, études de faisabilité pour des réhabiliations de chaufferies, suivies de consommation d'énergie."),
     ("formation", "Cycle ingénieur", "INSA Strasbourg", "Strasbourg",
      "2026-09", None, "Spécalité Génie Thermique, Enerégtique et environnement."),
+    ("formation", "3e Année BUT Métiers de la Transition et de l'Efficacité Énergétiques", "IUT Nord Franche-Comté", "Belfort",
+      "2025-09", "2026-06", "Spécialité Optimisation énergétique des bâtiments et des systèmes."),
+    ("formation", "BTS Fluide Energie Domotique", "Lycée Louis Aragon", "Héricourt",
+      "2023-09", "2025-06", "Spécialité Génie Climatique et fluidique."),
     ("formation", "Baccalauréat technologique", "Lycée Raoul Follereau", "Belfort",
-     "2021-09", "2022-06", "Spécialités Energie et Environnement."),
+     "2021-09", "2022-06", "Spécialité Energie et Environnement."),
 ]
 
 # (nom, categorie, niveau de 1 à 5)
 COMPETENCES = [
     ("Python", "Langages", 1), ("Autocad", "Outils", 4), ("Excel", "Outils", 4),
-    ("Git", "Outils", 3), ("Flask", "Outils", 3), ("Linux", "Outils", 2),
+    ("Git", "Outils", 3), ("Perrenoud", "Outils", 5), ("BâtiAudit", "Outils", 5),
     ("Anglais", "Langues", 4), ("Allemand", "Langues", 1),
 ]
 
@@ -56,22 +60,35 @@ PROJETS = [
      "les données sont rangées dans une base SQLite.\n\n"
      "Il comporte un blog, un formulaire de contact, un espace "
      "d'administration protégé par mot de passe et une API JSON.",
-     "Python, Flask, SQLite, HTML", "https://github.com/exemple/portfolio", None, "2026-12"),
-    ("Gestion d'une bibliothèque", "gestion-bibliotheque",
-     "Un programme en console pour gérer les prêts de livres d'une association.",
-     "Les livres et les adhérents sont enregistrés dans des fichiers CSV.\n\n"
-     "Le programme signale les retards et produit des statistiques.",
-     "Python, CSV", None, None, "2026-03"),
-    ("Analyse des ventes d'une boulangerie", "ventes-boulangerie",
-     "Tableaux et graphiques des ventes sur un an, avec Pandas et Matplotlib.",
-     "Projet du module Python : nettoyage des données, ventes par jour de la "
-     "semaine et par saison, prévision simple.",
-     "Python, Pandas, Matplotlib", None, None, "2026-05"),
-    ("Jeu du serpent", "jeu-serpent",
-     "Le moteur d'un jeu du serpent en C, avec une interface graphique raylib.",
-     "Projet du module C : grille allouée dynamiquement, scores sauvegardés "
-     "dans un fichier.",
-     "C, raylib", None, None, "2025-12"),
+     "Python, Flask, SQLite, HTML, CSS", None, None, "2026-12"),
+
+    ("Audit énergétique résidentiel", "audit-energetique-residentiel",
+     "Audit énergétique d'une copropriété de 12 logements et scénarios de rénovation.",
+     "Visite sur site et analyse de l'enveloppe d'une copropriété de 12 logements "
+     "(chaudières gaz, PAC air/air, chauffage électrique), suivies d'une modélisation "
+     "sous BATIAudit pour déterminer l'étiquette énergétique.\n\n"
+     "Élaboration de plusieurs scénarios de rénovation et estimation des économies "
+     "d'énergie et financières par logement à l'aide du logiciel OREBAT.",
+     "BATIAudit, OREBAT, Audit énergétique", None, None, "2025-12"),
+
+    ("Dimensionnement d'une chaufferie et d'un réseau de radiateurs", "dimensionnement-chaufferie-radiateurs",
+     "Dimensionnement complet de la chaufferie et du circuit radiateurs d'une maison de services au public.",
+     "Dimensionnement et sélection des équipements de la chaufferie selon le CCTP "
+     "et la réglementation (chaudière, canalisations, bouteille de découplage, vase "
+     "d'expansion, circulateurs) avec schémas de principe sous AutoCAD.\n\n"
+     "Calcul des déperditions par pièce, dimensionnement des radiateurs et collecteurs "
+     "de zones, équilibrage du réseau et sélection de la vanne 3 voies de régulation.",
+     "AutoCAD, Génie climatique, Chauffage", None, None, "2025-09"),
+
+    ("Ventilation simple flux et production ECS d'un gymnase", "ventilation-ecs-gymnase",
+     "Dimensionnement de la VMC simple flux et de la production d'eau chaude sanitaire d'un campus.",
+     "Calcul des débits réglementaires, implantation des bouches d'extraction, "
+     "dimensionnement des réseaux de gaines, calcul des pertes de charge et sélection "
+     "du caisson de ventilation pour les sanitaires d'un gymnase.\n\n"
+     "Évaluation des besoins en eau chaude sanitaire, choix du ballon avec appoint "
+     "électrique, dimensionnement du réseau de distribution et du bouclage ECS "
+     "sous Revit avec devis estimatif.",
+     "Revit, Ventilation, ECS, Génie climatique", None, None, "2025-05"),
 ]
 
 # (titre, slug, contenu, publie, cree_le)
